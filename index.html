@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find and book exceptional sports facilities with Starline Sports Facilities.">
+  <title>Starline Sports Facilities</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+    <div class="container">
+      <a class="navbar-brand" href="#home"><span class="brand-mark">S</span><span>STARLINE</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Open navigation"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#facilities">Facilities</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About us</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-brand btn-sm" href="#facilities">Book a space <span>→</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-overlay"></div>
+      <div class="container position-relative">
+        <div class="row min-vh-100 align-items-center">
+          <div class="col-lg-8">
+            <p class="eyebrow light">YOUR GAME. YOUR SPACE.</p>
+            <h1>Elevate every<br><em>play.</em></h1>
+            <p class="hero-copy">Discover exceptional venues designed for athletes, teams, and everyone who loves the game.</p>
+            <a href="#facilities" class="btn btn-brand btn-lg">Explore facilities <span>→</span></a>
+          </div>
+        </div>
+        <div class="hero-foot row align-items-end">
+          <div class="col-md-7"><p>PREMIUM SPACES. UNFORGETTABLE MOMENTS.</p></div>
+          <div class="col-md-5 text-md-end"><a href="#about" class="text-link">Scroll to discover <span>↓</span></a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div class="container"><div class="row text-center g-4">
+        <div class="col-6 col-lg-3"><strong>20<span>+</span></strong><p>World-class venues</p></div>
+        <div class="col-6 col-lg-3"><strong>12</strong><p>Sports represented</p></div>
+        <div class="col-6 col-lg-3"><strong>15k<span>+</span></strong><p>Active members</p></div>
+        <div class="col-6 col-lg-3"><strong>4.9</strong><p>Average rating</p></div>
+      </div></div>
+    </section>
+
+    <section class="section-pad facilities" id="facilities">
+      <div class="container">
+        <div class="section-heading d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4">
+          <div><p class="eyebrow">FIND YOUR PLAYGROUND</p><h2>Featured facilities</h2></div>
+          <p class="section-lead">From first serve to final whistle, find a space that matches your ambition.</p>
+        </div>
+        <div class="filter-bar d-flex flex-wrap align-items-center gap-2">
+          <button class="filter active" data-filter="all">All facilities</button>
+          <button class="filter" data-filter="indoor">Indoor</button>
+          <button class="filter" data-filter="outdoor">Outdoor</button>
+          <button class="filter" data-filter="fitness">Fitness & wellness</button>
+          <div class="ms-md-auto search-wrap"><span>⌕</span><input id="facilitySearch" type="search" placeholder="Search facilities" aria-label="Search facilities"></div>
+        </div>
+        <div class="row g-4" id="facilityGrid">
+          <div class="col-md-6 col-lg-4 facility-item" data-category="outdoor" data-name="Summit Football Arena"><article class="facility-card"><img src="https://images.unsplash.com/photo-1553778263-73a83bab9b0c?auto=format&fit=crop&w=900&q=85" alt="Football stadium"><div class="card-content"><div class="card-top"><span class="tag">OUTDOOR</span><span class="rating">★ 4.9</span></div><h3>Summit Football Arena</h3><p>Professional-grade pitch · 5,000 seats</p><button class="book-link" data-facility="Summit Football Arena">Book this venue <span>→</span></button></div></article></div>
+          <div class="col-md-6 col-lg-4 facility-item" data-category="indoor" data-name="The Courts Club"><article class="facility-card"><img src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=900&q=85" alt="Indoor basketball court"><div class="card-content"><div class="card-top"><span class="tag">INDOOR</span><span class="rating">★ 4.8</span></div><h3>The Courts Club</h3><p>Basketball · Volleyball · Badminton</p><button class="book-link" data-facility="The Courts Club">Book this venue <span>→</span></button></div></article></div>
+          <div class="col-md-6 col-lg-4 facility-item" data-category="fitness" data-name="Apex Training Lab"><article class="facility-card"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=85" alt="Modern gym"><div class="card-content"><div class="card-top"><span class="tag">FITNESS</span><span class="rating">★ 5.0</span></div><h3>Apex Training Lab</h3><p>Performance gym · Recovery suite</p><button class="book-link" data-facility="Apex Training Lab">Book this venue <span>→</span></button></div></article></div>
+          <div class="col-md-6 col-lg-4 facility-item" data-category="outdoor" data-name="Baseline Tennis Centre"><article class="facility-card"><img src="https://images.unsplash.com/photo-1622163642998-1ea32b0bbc67?auto=format&fit=crop&w=900&q=85" alt="Tennis court"><div class="card-content"><div class="card-top"><span class="tag">OUTDOOR</span><span class="rating">★ 4.7</span></div><h3>Baseline Tennis Centre</h3><p>6 championship courts · Pro shop</p><button class="book-link" data-facility="Baseline Tennis Centre">Book this venue <span>→</span></button></div></article></div>
+          <div class="col-md-6 col-lg-4 facility-item" data-category="indoor" data-name="Bluewater Aquatic Centre"><article class="facility-card"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=85" alt="Swimming pool"><div class="card-content"><div class="card-top"><span class="tag">INDOOR</span><span class="rating">★ 4.9</span></div><h3>Bluewater Aquatic Centre</h3><p>50m pool · Learn-to-swim academy</p><button class="book-link" data-facility="Bluewater Aquatic Centre">Book this venue <span>→</span></button></div></article></div>
+          <div class="col-md-6 col-lg-4 facility-item" data-category="outdoor" data-name="Northline Athletics Park"><article class="facility-card accent-card"><div class="accent-card-inner"><p class="eyebrow light">MAKE IT YOURS</p><h3>More than a venue.<br>A home for sport.</h3><a href="#contact" class="btn btn-light">Talk to our team <span>→</span></a></div></article></div>
+        </div>
+        <p class="empty-state d-none" id="emptyState">No facilities match that search. Try another term.</p>
+      </div>
+    </section>
+
+    <section class="about-section" id="about"><div class="container"><div class="row align-items-center g-5"><div class="col-lg-6"><div class="image-stack"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1000&q=85" alt="Athlete exercising"><div class="image-note"><strong>Built for your best</strong><span>Every detail considered.</span></div></div></div><div class="col-lg-5 offset-lg-1"><p class="eyebrow">THE STARLINE DIFFERENCE</p><h2>Spaces that move<br>with you.</h2><p class="body-copy">At Starline, we believe a great facility does more than host a game. It inspires possibility, builds community, and gives every athlete room to grow.</p><div class="feature"><b>01</b><div><h4>Designed with purpose</h4><p>Exceptional equipment and thoughtful details in every space.</p></div></div><div class="feature"><b>02</b><div><h4>Easy from start to finish</h4><p>Simple booking, helpful people, zero hassle.</p></div></div></div></div></div></section>
+
+    <section class="cta-section"><div class="container text-center"><p class="eyebrow light">READY WHEN YOU ARE</p><h2>Your next great game<br>starts here.</h2><a href="#facilities" class="btn btn-brand btn-lg">Find your facility <span>→</span></a></div></section>
+
+    <section class="contact-section section-pad" id="contact"><div class="container"><div class="row g-5"><div class="col-lg-5"><p class="eyebrow">GET IN TOUCH</p><h2>Let’s make space<br>for your sport.</h2><p class="body-copy">Questions, group bookings, or a special event? We would love to hear from you.</p><a href="mailto:hello@starline.example" class="contact-mail">hello@starline.example <span>↗</span></a></div><div class="col-lg-6 offset-lg-1"><form id="contactForm" novalidate><div class="row g-3"><div class="col-md-6"><label for="name">Your name</label><input id="name" class="form-control" required></div><div class="col-md-6"><label for="email">Email address</label><input id="email" type="email" class="form-control" required></div><div class="col-12"><label for="message">How can we help?</label><textarea id="message" class="form-control" rows="4" required></textarea></div><div class="col-12"><button class="btn btn-dark" type="submit">Send message <span>→</span></button></div><p class="form-status col-12 mb-0" id="formStatus" aria-live="polite"></p></div></form></div></div></div></section>
+  </main>
+  <footer><div class="container"><div class="footer-main row g-4"><div class="col-md-5"><a class="navbar-brand" href="#home"><span class="brand-mark">S</span><span>STARLINE</span></a><p>Spaces for every side of sport.</p></div><div class="col-6 col-md-2"><h5>Explore</h5><a href="#facilities">Facilities</a><a href="#about">Our story</a></div><div class="col-6 col-md-2"><h5>Follow</h5><a href="#">Instagram</a><a href="#">Facebook</a></div><div class="col-md-3"><h5>Visit us</h5><p>Open daily<br>6:00am – 10:00pm</p></div></div><div class="footer-bottom"><span>© 2026 Starline Sports Facilities</span><span>Made for the love of play</span></div></div></footer>
+
+  <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><button type="button" class="btn-close ms-auto m-3" data-bs-dismiss="modal" aria-label="Close"></button><div class="modal-body px-4 px-md-5 pb-5"><p class="eyebrow">VENUE ENQUIRY</p><h3 id="bookingTitle">Book a venue</h3><p class="text-muted">Tell us when you would like to play and our team will be in touch.</p><form id="bookingForm"><div class="mb-3"><label for="bookingName">Your name</label><input id="bookingName" class="form-control" required></div><div class="mb-3"><label for="bookingDate">Preferred date</label><input id="bookingDate" type="date" class="form-control" required></div><button class="btn btn-brand w-100" type="submit">Request booking <span>→</span></button><p class="form-status mt-3 mb-0" id="bookingStatus" aria-live="polite"></p></form></div></div></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+const nav=document.getElementById('mainNav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>35));
+const filters=document.querySelectorAll('.filter'),items=document.querySelectorAll('.facility-item'),search=document.getElementById('facilitySearch'),empty=document.getElementById('emptyState');let active='all';
+function displayFacilities(){const term=search.value.toLowerCase().trim();let shown=0;items.forEach(item=>{const visible=(active==='all'||item.dataset.category===active)&&item.dataset.name.toLowerCase().includes(term);item.classList.toggle('d-none',!visible);if(visible)shown++});empty.classList.toggle('d-none',shown>0)}
+filters.forEach(button=>button.addEventListener('click',()=>{filters.forEach(b=>b.classList.remove('active'));button.classList.add('active');active=button.dataset.filter;displayFacilities()}));search.addEventListener('input',displayFacilities);
+const bookingModal=new bootstrap.Modal('#bookingModal'),bookingTitle=document.getElementById('bookingTitle');
+document.querySelectorAll('.book-link').forEach(button=>button.addEventListener('click',()=>{bookingTitle.textContent=`Book ${button.dataset.facility}`;document.getElementById('bookingStatus').textContent='';bookingModal.show()}));
+document.getElementById('bookingForm').addEventListener('submit',e=>{e.preventDefault();const form=e.currentTarget;if(!form.checkValidity()){form.reportValidity();return}document.getElementById('bookingStatus').textContent='Thanks! Your booking enquiry has been received.';form.reset()});
+document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const form=e.currentTarget;if(!form.checkValidity()){form.reportValidity();return}document.getElementById('formStatus').textContent='Thanks! We will get back to you shortly.';form.reset()});
