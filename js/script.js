@@ -54,21 +54,38 @@ if (bookingModalElement && window.bootstrap) {
   const bookingModal = new bootstrap.Modal(bookingModalElement);
   const bookingTitle = document.getElementById('bookingTitle');
   const bookingDate = document.getElementById('bookingDate');
+  const durationField = document.getElementById('bookingDuration').closest('.mb-3');
+  const paymentField = document.createElement('div');
+  paymentField.className = 'mb-3';
+  paymentField.innerHTML = '<label for="bookingPayment">Payment option</label><select id="bookingPayment" class="form-select" required><option value="Pay at venue">Pay at venue</option><option value="Demo card">Demo card payment (simulation)</option><option value="Demo mobile money">Demo mobile money payment (simulation)</option></select><small class="text-muted">Demo payment options do not charge money.</small>';
+  durationField.after(paymentField);
+  const orderButton = document.querySelector('#bookingForm button[type="submit"]');
+  orderButton.innerHTML = 'Place booking order <span>→</span>';
   bookingDate.min = new Date().toISOString().split('T')[0];
   document.querySelectorAll('.book-link').forEach(button => button.addEventListener('click', () => {
-    bookingTitle.textContent = `Book ${button.dataset.facility}`;
+    bookingTitle.textContent = `Reserve ${button.dataset.facility}`;
     document.getElementById('bookingStatus').textContent = '';
     bookingModal.show();
   }));
   document.getElementById('bookingForm').addEventListener('submit', async event => {
     event.preventDefault(); const form = event.currentTarget;
     if (!form.reportValidity()) return;
-    const facility = bookingTitle.textContent.replace(/^Book /, '');
+    const facility = bookingTitle.textContent.replace(/^Reserve /, '');
     const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
-    const response = await fetch('/api/bookings/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ name: document.getElementById('bookingName').value.trim(), email: document.getElementById('bookingEmail').value.trim(), facility, date: bookingDate.value, time: document.getElementById('bookingTime').value, duration: Number(document.getElementById('bookingDuration').value) }) });
-    const result = await response.json();
-    if (!response.ok) { document.getElementById('bookingStatus').textContent = result.error || 'We could not save that request. Please try again.'; return; }
-    document.getElementById('bookingStatus').textContent = `Thanks! Request ${result.reference} has been received. We will confirm your slot shortly.`;
+    orderButton.disabled = true;
+    let response; let result;
+    try {
+      response = await fetch('/api/bookings/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ name: document.getElementById('bookingName').value.trim(), email: document.getElementById('bookingEmail').value.trim(), facility, date: bookingDate.value, time: document.getElementById('bookingTime').value, duration: Number(document.getElementById('bookingDuration').value), paymentMethod: document.getElementById('bookingPayment').value }) });
+      result = await response.json();
+    } catch (_) {
+      orderButton.disabled = false;
+      document.getElementById('bookingStatus').textContent = 'Could not reach Starline. Please check your connection and try again.';
+      return;
+    }
+    orderButton.disabled = false;
+    if (!response.ok) { document.getElementById('bookingStatus').textContent = result.error || 'We could not save that order. Please try again.'; return; }
+    const paymentText = result.paid ? ' Demo payment recorded; no money was charged.' : ' Pay at the venue when you arrive.';
+    document.getElementById('bookingStatus').textContent = `Order ${result.reference} placed for TSh ${Number(result.amount).toLocaleString('en-TZ')}.${paymentText} Your slot is pending confirmation.`;
     form.reset(); bookingDate.min = new Date().toISOString().split('T')[0];
   });
 }

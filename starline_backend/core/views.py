@@ -81,6 +81,7 @@ def booking_collection(request):
             "facility": booking.facility.name, "date": booking.date.isoformat(),
             "time": booking.start_time.strftime("%H:%M"), "duration": booking.duration_hours,
             "amount": booking.amount, "status": booking.status, "paid": booking.paid,
+            "payment_method": booking.payment_method,
         } for booking in rows]})
     if request.method == "PATCH":
         if not request.user.is_authenticated or not request.user.is_staff:
@@ -111,6 +112,9 @@ def booking_collection(request):
             raise ValueError
         customer_name = request.user.get_full_name() if request.user.is_authenticated else payload["name"].strip()
         email = request.user.email if request.user.is_authenticated else payload["email"].strip().lower()
+        payment_method = payload.get("paymentMethod", "Pay at venue")
+        if payment_method not in {"Pay at venue", "Demo card", "Demo mobile money"}:
+            raise ValueError
         if not customer_name or not email:
             raise ValueError
     except (KeyError, TypeError, ValueError, Facility.DoesNotExist):
@@ -119,6 +123,7 @@ def booking_collection(request):
         customer=request.user if request.user.is_authenticated else None,
         customer_name=customer_name, email=email, facility=facility,
         date=booking_date, start_time=start_time, duration_hours=duration,
-        amount=facility.hourly_price * duration,
+        amount=facility.hourly_price * duration, payment_method=payment_method,
+        paid=payment_method in {"Demo card", "Demo mobile money"},
     )
-    return JsonResponse({"ok": True, "reference": f"BK-{booking.pk:06d}", "status": booking.status}, status=201)
+    return JsonResponse({"ok": True, "reference": f"BK-{booking.pk:06d}", "status": booking.status, "amount": booking.amount, "paid": booking.paid}, status=201)
