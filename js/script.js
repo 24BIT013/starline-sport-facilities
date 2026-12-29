@@ -145,7 +145,10 @@ function openEquipmentCheckout(product) {
           status.textContent = `✓ Order ${details.reference} placed successfully · TSh ${Number(details.amount).toLocaleString('en-TZ')}${details.paid ? ' · demo payment recorded' : ' · pay at venue'}. You can view it in your account.`;
           event.currentTarget.reset();
         }
-      } catch (_) { status.textContent = 'Could not reach Starline. Please try again.'; }
+      } catch (_) {
+        status.classList.remove('order-success');
+        status.textContent = 'Order was not saved. Please check that the Starline server is running, then try again.';
+      }
       button.disabled = false;
     });
   }
