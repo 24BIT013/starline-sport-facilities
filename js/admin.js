@@ -1,19 +1,10 @@
 const STORAGE_KEY = 'starline-admin-data-v1';
-const SESSION_KEY = 'starline-demo-session-v1';
-const ADMIN_EMAIL = 'admin@starline.demo';
-const ADMIN_PASSWORD = 'starline123';
-const adminLogin = document.getElementById('adminLogin');
-function isAdminSession() {
-  try { const session = JSON.parse(localStorage.getItem(SESSION_KEY)); return session?.role === 'admin' && session.email === ADMIN_EMAIL; } catch (_) { return false; }
-}
-function updateAccess() { const allowed = isAdminSession(); adminLogin.classList.toggle('hidden', allowed); document.querySelector('.sidebar').classList.toggle('hidden', !allowed); document.querySelector('.main-area').classList.toggle('hidden', !allowed); }
-document.getElementById('adminLoginForm').addEventListener('submit', event => {
-  event.preventDefault(); const email = document.getElementById('adminEmail').value.trim().toLowerCase(); const password = document.getElementById('adminPassword').value;
-  if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) { document.getElementById('adminLoginError').textContent = 'Email or password is incorrect.'; return; }
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ role: 'admin', name: 'Administrator', email })); document.getElementById('adminLoginError').textContent = ''; updateAccess();
+document.getElementById('adminLogin').classList.add('hidden');
+document.getElementById('adminLogout').addEventListener('click', async () => {
+  const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+  await fetch('/logout/', { method: 'POST', headers: { 'X-CSRFToken': csrf || '' } });
+  location.href = '/account/';
 });
-document.getElementById('adminLogout').addEventListener('click', () => { localStorage.removeItem(SESSION_KEY); updateAccess(); });
-updateAccess();
 const seedEquipment = [
   { id: 'eq-1', name: 'Match ball', category: 'Football', stock: 18, price: 8000 },
   { id: 'eq-2', name: 'Bib set (10)', category: 'Football', stock: 8, price: 15000 },
@@ -54,6 +45,12 @@ function statusPill(status) { return `<span class="status ${safeStatus(status)}"
 function nextReference(prefix) { return `${prefix}-${Date.now().toString().slice(-6)}`; }
 function recordSale({ customer, description, amount, method, type, bookingId = null }) {
   data.sales.unshift({ id: nextReference('SL'), date: new Date().toISOString(), customer, description, amount: Number(amount), method, type, bookingId });
+}
+async function saveBookingChanges(booking, updates, message) {
+  const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+  const response = await fetch('/api/bookings/', { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ id: booking.id.replace(/^BK-/, ''), ...updates }) });
+  if (!response.ok) return toast('Could not save the booking update.');
+  Object.assign(booking, updates); persist(message);
 }
 function changeView(view) {
   if (!$('#view-' + view)) return;
@@ -156,7 +153,8 @@ function facilityDialog(item = null) {
 function saleBooking(booking) {
   if (booking.paid) return toast('This booking is already marked as paid.');
   showDialog('Record booking payment', `Collect payment for ${booking.customer} · ${booking.facility}.`, `${selectField('method', 'Payment method', ['Cash', 'Mobile money', 'Bank transfer', 'Card'])}<div class="field"><label>Amount</label><input value="${escapeHtml(money(booking.amount))}" disabled></div>`, 'Confirm payment', values => {
-    booking.paid = true; recordSale({ customer: booking.customer, description: `${booking.facility} booking · ${dateText(booking.date)}`, amount: booking.amount, method: values.method, type: 'Booking', bookingId: booking.id }); persist('Payment recorded');
+    saveBookingChanges(booking, { paid: true }, 'Payment recorded');
+    recordSale({ customer: booking.customer, description: `${booking.facility} booking · ${dateText(booking.date)}`, amount: booking.amount, method: values.method, type: 'Booking', bookingId: booking.id }); persist('Payment recorded');
   });
 }
 function handleClick(event) {
@@ -170,9 +168,9 @@ function handleClick(event) {
   if (bookingAction) {
     const booking = data.bookings.find(item => item.id === bookingAction.dataset.booking); const kind = bookingAction.dataset.do;
     if (!booking) return;
-    if (kind === 'confirm') { booking.status = 'Confirmed'; persist('Booking confirmed'); }
-    if (kind === 'cancel') { booking.status = 'Cancelled'; persist('Booking cancelled'); }
-    if (kind === 'complete') { booking.status = 'Completed'; persist('Booking completed'); }
+    if (kind === 'confirm') saveBookingChanges(booking, { status: 'Confirmed' }, 'Booking confirmed');
+    if (kind === 'cancel') saveBookingChanges(booking, { status: 'Cancelled' }, 'Booking cancelled');
+    if (kind === 'complete') saveBookingChanges(booking, { status: 'Completed' }, 'Booking completed');
     if (kind === 'paid') saleBooking(booking);
     return;
   }
@@ -198,3 +196,6 @@ $$('[data-tabs="sales"] button').forEach(button => button.addEventListener('clic
 $('#bookingSearch').addEventListener('input', renderBookings); $('#salesSearch').addEventListener('input', renderSales); $('#inventorySearch').addEventListener('input', renderInventory);
 $('#todayLabel').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 render();
+fetch('/api/bookings/').then(response => response.ok ? response.json() : null).then(result => {
+  if (result && Array.isArray(result.bookings)) { data.bookings = result.bookings; render(); }
+}).catch(() => {});

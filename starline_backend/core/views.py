@@ -1,0 +1,124 @@
+import json
+from datetime import date, time
+from pathlib import Path
+
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.models import User
+from django.http import FileResponse, JsonResponse
+from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from django.shortcuts import redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
+
+from .models import Booking, Facility
+
+
+@ensure_csrf_cookie
+def home(request):
+    return FileResponse(open(Path(__file__).resolve().parents[2] / "index.html", "rb"), content_type="text/html")
+
+
+def account(request):
+    if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect("admin_panel")
+        return render(request, "accounts/account.html", {"mode": "profile"})
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+        if action == "register":
+            name = request.POST.get("name", "").strip()
+            confirm = request.POST.get("confirm_password", "")
+            if not name or not email or not password:
+                messages.error(request, "Please complete all required fields.")
+            elif password != confirm:
+                messages.error(request, "Those passwords do not match.")
+            elif User.objects.filter(email__iexact=email).exists() or User.objects.filter(username=email).exists():
+                messages.error(request, "An account with that email already exists.")
+            else:
+                try:
+                    validate_password(password)
+                    user = User.objects.create_user(username=email, email=email, password=password, first_name=name[:150])
+                    login(request, user)
+                    return redirect("account")
+                except ValidationError as error:
+                    messages.error(request, " ".join(error.messages))
+        elif action == "login":
+            account_user = User.objects.filter(email__iexact=email).first()
+            user = authenticate(request, username=account_user.username, password=password) if account_user else None
+            if user is not None:
+                login(request, user)
+                return redirect("admin_panel" if user.is_staff else "account")
+            messages.error(request, "Email or password is incorrect.")
+    return render(request, "accounts/account.html", {"mode": "login"})
+
+
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect("account")
+    return render(request, "accounts/logout.html")
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff, login_url="account")
+@ensure_csrf_cookie
+def admin_panel(request):
+    return FileResponse(open(Path(__file__).resolve().parents[2] / "admin.html", "rb"), content_type="text/html")
+
+
+def booking_collection(request):
+    if request.method == "GET":
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return JsonResponse({"error": "Admin login required."}, status=403)
+        rows = Booking.objects.select_related("facility", "customer")
+        return JsonResponse({"bookings": [{
+            "id": f"BK-{booking.pk:06d}", "customer": booking.customer_name, "email": booking.email,
+            "facility": booking.facility.name, "date": booking.date.isoformat(),
+            "time": booking.start_time.strftime("%H:%M"), "duration": booking.duration_hours,
+            "amount": booking.amount, "status": booking.status, "paid": booking.paid,
+        } for booking in rows]})
+    if request.method == "PATCH":
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return JsonResponse({"error": "Admin login required."}, status=403)
+        try:
+            payload = json.loads(request.body)
+            booking_id = int(payload["id"])
+            booking = Booking.objects.get(pk=booking_id)
+            if "status" in payload and payload["status"] in dict(Booking.STATUS_CHOICES):
+                booking.status = payload["status"]
+            if "paid" in payload:
+                booking.paid = bool(payload["paid"])
+            booking.save(update_fields=["status", "paid"])
+        except (KeyError, TypeError, ValueError, Booking.DoesNotExist):
+            return JsonResponse({"error": "Booking could not be updated."}, status=400)
+        return JsonResponse({"ok": True})
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed."}, status=405)
+    if request.content_type != "application/json":
+        return JsonResponse({"error": "Expected JSON."}, status=400)
+    try:
+        payload = json.loads(request.body)
+        facility = Facility.objects.get(name=payload["facility"], is_open=True)
+        booking_date = date.fromisoformat(payload["date"])
+        duration = int(payload["duration"])
+        start_time = time.fromisoformat(payload["time"])
+        if booking_date < date.today() or not 1 <= duration <= 12:
+            raise ValueError
+        customer_name = request.user.get_full_name() if request.user.is_authenticated else payload["name"].strip()
+        email = request.user.email if request.user.is_authenticated else payload["email"].strip().lower()
+        if not customer_name or not email:
+            raise ValueError
+    except (KeyError, TypeError, ValueError, Facility.DoesNotExist):
+        return JsonResponse({"error": "Check your details, date, duration, and facility."}, status=400)
+    booking = Booking.objects.create(
+        customer=request.user if request.user.is_authenticated else None,
+        customer_name=customer_name, email=email, facility=facility,
+        date=booking_date, start_time=start_time, duration_hours=duration,
+        amount=facility.hourly_price * duration,
+    )
+    return JsonResponse({"ok": True, "reference": f"BK-{booking.pk:06d}", "status": booking.status}, status=201)

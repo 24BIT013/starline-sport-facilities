@@ -60,22 +60,15 @@ if (bookingModalElement && window.bootstrap) {
     document.getElementById('bookingStatus').textContent = '';
     bookingModal.show();
   }));
-  document.getElementById('bookingForm').addEventListener('submit', event => {
+  document.getElementById('bookingForm').addEventListener('submit', async event => {
     event.preventDefault(); const form = event.currentTarget;
     if (!form.reportValidity()) return;
-    const data = getData();
     const facility = bookingTitle.textContent.replace(/^Book /, '');
-    const item = data.facilities.find(row => row.name === facility);
-    let session = null; try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) { /* guest booking is still available */ }
-    data.bookings.unshift({
-      id: `BK-${Date.now().toString().slice(-6)}`, customer: session?.role === 'customer' ? session.name : document.getElementById('bookingName').value.trim(),
-      email: document.getElementById('bookingEmail').value.trim(), facility,
-      date: bookingDate.value, time: document.getElementById('bookingTime').value,
-      duration: Number(document.getElementById('bookingDuration').value), amount: item ? item.price * Number(document.getElementById('bookingDuration').value) : 0,
-      status: 'Pending', createdAt: new Date().toISOString(),
-    });
-    saveData(data);
-    document.getElementById('bookingStatus').textContent = 'Thanks! Your request has been received. We will confirm your slot shortly.';
+    const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+    const response = await fetch('/api/bookings/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ name: document.getElementById('bookingName').value.trim(), email: document.getElementById('bookingEmail').value.trim(), facility, date: bookingDate.value, time: document.getElementById('bookingTime').value, duration: Number(document.getElementById('bookingDuration').value) }) });
+    const result = await response.json();
+    if (!response.ok) { document.getElementById('bookingStatus').textContent = result.error || 'We could not save that request. Please try again.'; return; }
+    document.getElementById('bookingStatus').textContent = `Thanks! Request ${result.reference} has been received. We will confirm your slot shortly.`;
     form.reset(); bookingDate.min = new Date().toISOString().split('T')[0];
   });
 }
