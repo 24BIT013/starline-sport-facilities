@@ -1,1 +1,2 @@
 .equipment-buy-button{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 9px;font-size:.72rem;font-weight:700;white-space:nowrap}.equipment-buy-button:hover{background:#2b493b}.equipment-buy-button:disabled{background:#dfe3de;border-color:#dfe3de;color:#78827b;cursor:not-allowed}.equipment-table th:last-child,.equipment-table td:last-child{min-width:145px}
+.order-success{display:block;background:#edf6e5;border:1px solid #c9dfb6;color:#315d24;padding:12px;font-weight:700;line-height:1.5}

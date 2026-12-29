@@ -135,6 +135,7 @@ def booking_collection(request):
     return JsonResponse({"ok": True, "reference": f"BK-{booking.pk:06d}", "status": booking.status, "amount": booking.amount, "paid": booking.paid}, status=201)
 
 
+@ensure_csrf_cookie
 def equipment_collection(request):
     if request.method == "GET":
         items = Equipment.objects.filter(is_available=True).order_by("category", "name")

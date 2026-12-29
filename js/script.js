@@ -134,11 +134,17 @@ function openEquipmentCheckout(product) {
       button.disabled = true; status.textContent = 'Placing order…';
       const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
       try {
-        const result = await fetch('/api/equipment/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ equipmentId: Number(modalElement.dataset.equipmentId), quantity: Number(document.getElementById('equipmentQuantity').value), paymentMethod: document.getElementById('equipmentPayment').value }) });
-        const details = await result.json();
+        const result = await fetch('/api/equipment/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ equipmentId: Number(modalElement.dataset.equipmentId), quantity: Number(document.getElementById('equipmentQuantity').value), paymentMethod: document.getElementById('equipmentPayment').value }) });
+        const raw = await result.text();
+        let details = {};
+        try { details = JSON.parse(raw); } catch (_) { details.error = `Starline returned an unexpected response (${result.status}). Refresh the page and try again.`; }
         if (result.status === 401) { status.innerHTML = 'Please <a href="/account/">log in to your customer account</a> before ordering.'; }
-        else if (!result.ok) status.textContent = details.error || 'Could not place order. Please try again.';
-        else { status.textContent = `Order ${details.reference} placed · TSh ${Number(details.amount).toLocaleString('en-TZ')}${details.paid ? ' · demo payment recorded' : ' · pay at venue'}.`; event.currentTarget.reset(); }
+        else if (!result.ok) status.textContent = details.error || `Could not place order (error ${result.status}). Please try again.`;
+        else {
+          status.classList.add('order-success');
+          status.textContent = `✓ Order ${details.reference} placed successfully · TSh ${Number(details.amount).toLocaleString('en-TZ')}${details.paid ? ' · demo payment recorded' : ' · pay at venue'}. You can view it in your account.`;
+          event.currentTarget.reset();
+        }
       } catch (_) { status.textContent = 'Could not reach Starline. Please try again.'; }
       button.disabled = false;
     });
@@ -148,6 +154,7 @@ function openEquipmentCheckout(product) {
   document.getElementById('equipmentCheckoutPrice').textContent = `TSh ${Number(product.price).toLocaleString('en-TZ')} per item · ${product.stock} in stock`;
   const quantity = document.getElementById('equipmentQuantity'); quantity.max = product.stock; quantity.value = '1';
   document.getElementById('equipmentOrderStatus').textContent = '';
+  document.getElementById('equipmentOrderStatus').classList.remove('order-success');
   modalElement._modal.show();
 }
 setupEquipmentShop().catch(() => {});
