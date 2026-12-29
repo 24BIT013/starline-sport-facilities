@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Starline Sports Facilities administration dashboard">
+  <title>Admin dashboard · Starline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark">S</span><span>STARLINE <small>ADMIN</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Admin sections">
+      <button class="side-link active" data-view="overview"><span>◫</span> Overview</button>
+      <button class="side-link" data-view="bookings"><span>▣</span> Bookings <b id="pendingBadge">0</b></button>
+      <button class="side-link" data-view="sales"><span>↗</span> Sales & payments</button>
+      <button class="side-link" data-view="inventory"><span>▤</span> Equipment</button>
+      <button class="side-link" data-view="facilities"><span>⌂</span> Facilities</button>
+    </nav>
+    <div class="side-bottom"><div class="user-chip"><div class="avatar">A</div><div><strong>Administrator</strong><small>Starline Sports</small></div></div><a href="index.html" class="back-site">↗ &nbsp; View public website</a></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button><div class="crumb">Starline <span>/</span> <strong id="crumbCurrent">Overview</strong></div><div class="top-actions"><span class="today" id="todayLabel"></span><div class="top-avatar">A</div></div></header>
+    <div class="content">
+      <section class="view active" id="view-overview">
+        <div class="page-heading"><div><p class="eyebrow">YOUR BUSINESS AT A GLANCE</p><h1>Good day, Admin.</h1><p class="subheading">Here’s what’s happening across Starline today.</p></div><button class="button button-dark" data-action="new-booking">＋ Add booking</button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Revenue collected</span><span class="stat-icon green">↗</span></div><strong id="metricRevenue">TSh 0</strong><small id="revenueNote">All recorded payments</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Bookings</span><span class="stat-icon lime">▣</span></div><strong id="metricBookings">0</strong><small id="bookingNote">0 awaiting confirmation</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Sales</span><span class="stat-icon blue">＋</span></div><strong id="metricSales">0</strong><small>Equipment transactions</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Active facilities</span><span class="stat-icon peach">⌂</span></div><strong id="metricFacilities">0</strong><small>Ready to welcome players</small></article>
+        </div>
+        <div class="overview-grid"><section class="panel"><div class="panel-heading"><div><h2>Recent bookings</h2><p>Latest reservations across your venues</p></div><button class="text-button" data-view="bookings">View all →</button></div><div id="overviewBookings"></div></section><section class="panel"><div class="panel-heading"><div><h2>Quick actions</h2><p>Keep your day moving</p></div></div><div class="quick-actions"><button data-action="new-booking"><span>▣</span><div><strong>Create booking</strong><small>Reserve a space for a customer</small></div><b>→</b></button><button data-action="new-sale"><span>↗</span><div><strong>Record a sale</strong><small>Log equipment hire or a payment</small></div><b>→</b></button><button data-view="inventory"><span>▤</span><div><strong>Manage equipment</strong><small>Update prices and stock levels</small></div><b>→</b></button></div></section></div>
+        <section class="panel activity-panel"><div class="panel-heading"><div><h2>Recent sales</h2><p>Payments recorded by your team</p></div><button class="text-button" data-view="sales">Sales register →</button></div><div id="overviewSales"></div></section>
+      </section>
+      <section class="view" id="view-bookings"><div class="page-heading"><div><p class="eyebrow">RESERVATIONS</p><h1>Booking management</h1><p class="subheading">Review requests, confirm spaces, and track payments.</p></div><button class="button button-dark" data-action="new-booking">＋ Add booking</button></div><div class="toolbar"><div class="tabs" data-tabs="bookings"><button class="active" data-status="All">All bookings <span id="allBookingCount">0</span></button><button data-status="Pending">Pending</button><button data-status="Confirmed">Confirmed</button><button data-status="Completed">Completed</button><button data-status="Cancelled">Cancelled</button></div><input class="search-input" id="bookingSearch" type="search" placeholder="Search bookings…" aria-label="Search bookings"></div><section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Booking</th><th>Customer</th><th>Facility & slot</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div><div class="empty-table hidden" id="bookingEmpty">No bookings here yet. Public booking requests will appear here.</div></section></section>
+      <section class="view" id="view-sales"><div class="page-heading"><div><p class="eyebrow">REVENUE</p><h1>Sales & payments</h1><p class="subheading">Record payments and keep a clear sales register.</p></div><button class="button button-dark" data-action="new-sale">＋ Record sale</button></div><div class="stat-grid compact-stats"><article class="stat-card"><div class="stat-top"><span>Total collected</span><span class="stat-icon green">↗</span></div><strong id="salesTotal">TSh 0</strong><small>From completed transactions</small></article><article class="stat-card"><div class="stat-top"><span>Transactions</span><span class="stat-icon blue">▤</span></div><strong id="salesCount">0</strong><small>Recorded payments</small></article><article class="stat-card"><div class="stat-top"><span>Average sale</span><span class="stat-icon lime">◎</span></div><strong id="salesAverage">TSh 0</strong><small>Per transaction</small></article></div><div class="toolbar"><div class="tabs" data-tabs="sales"><button class="active" data-status="All">All sales</button><button data-status="Booking">Bookings</button><button data-status="Equipment">Equipment</button></div><input class="search-input" id="salesSearch" type="search" placeholder="Search sales…" aria-label="Search sales"></div><section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Reference</th><th>Date</th><th>Customer</th><th>Description</th><th>Payment method</th><th>Amount</th></tr></thead><tbody id="salesRows"></tbody></table></div><div class="empty-table hidden" id="salesEmpty">No transactions recorded yet. Record a sale or mark a booking as paid.</div></section></section>
+      <section class="view" id="view-inventory"><div class="page-heading"><div><p class="eyebrow">EQUIPMENT HIRE</p><h1>Equipment & stock</h1><p class="subheading">Manage your hire catalogue, prices, and available stock.</p></div><button class="button button-dark" data-action="new-equipment">＋ Add equipment</button></div><div class="toolbar"><div class="toolbar-note" id="inventorySummary">Equipment catalogue</div><input class="search-input" id="inventorySearch" type="search" placeholder="Search equipment…" aria-label="Search equipment"></div><section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Equipment</th><th>Category</th><th>Available stock</th><th>Hire price</th><th>Stock status</th><th>Actions</th></tr></thead><tbody id="equipmentRows"></tbody></table></div><div class="empty-table hidden" id="equipmentEmpty">No equipment matches that search.</div></section></section>
+      <section class="view" id="view-facilities"><div class="page-heading"><div><p class="eyebrow">VENUE DIRECTORY</p><h1>Facilities & pricing</h1><p class="subheading">Update the spaces available for public and staff bookings.</p></div><button class="button button-dark" data-action="new-facility">＋ Add facility</button></div><section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Facility</th><th>Type</th><th>Hourly price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="facilityRows"></tbody></table></div></section></section>
+    </div>
+  </main>
+  <div class="modal-backdrop hidden" id="modalBackdrop"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="dialog-close" id="dialogClose" aria-label="Close">×</button><div id="dialogContent"></div></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/admin.js"></script>
+</body>
+</html>
