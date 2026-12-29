@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account · Starline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+  <main class="account-shell">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span> STARLINE</a>
+    <div class="demo-label">DEMO ACCOUNT · SAVED IN THIS BROWSER</div>
+    <section class="account-card">
+      <div class="account-tabs"><button class="active" data-account-view="login">Log in</button><button data-account-view="register">Create account</button></div>
+      <div class="account-view active" id="loginView"><p class="eyebrow">WELCOME BACK</p><h1>Log in</h1><p class="muted">Access your Starline demo account.</p><form id="loginForm"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button class="submit" type="submit">Log in <span>→</span></button><p class="message" id="loginMessage" aria-live="polite"></p></form><div class="admin-note"><strong>Admin demo</strong><span>Email: admin@starline.demo</span><span>Password: starline123</span><a href="admin.html">Open admin dashboard →</a></div></div>
+      <div class="account-view" id="registerView"><p class="eyebrow">JOIN THE COMMUNITY</p><h1>Create account</h1><p class="muted">A quick demo profile to get started.</p><form id="registerForm"><label for="registerName">Full name</label><input id="registerName" autocomplete="name" required><label for="registerEmail">Email address</label><input id="registerEmail" type="email" autocomplete="email" required><label for="registerPassword">Password</label><input id="registerPassword" type="password" minlength="6" autocomplete="new-password" required><label for="registerConfirm">Confirm password</label><input id="registerConfirm" type="password" minlength="6" autocomplete="new-password" required><button class="submit" type="submit">Create account <span>→</span></button><p class="message" id="registerMessage" aria-live="polite"></p></form></div>
+      <section class="account-view" id="profileView"><p class="eyebrow">YOUR STARLINE PROFILE</p><h1 id="profileName">Welcome</h1><p class="muted" id="profileEmail"></p><div class="profile-box"><strong>Demo account ready</strong><p>Your profile is saved in this browser. You can now request facility bookings from the public site.</p></div><a class="submit link-button" href="index.html#facilities">Explore facilities <span>→</span></a><button class="logout" id="logoutButton">Log out</button></section>
+      <p class="security-note">Demo only. Do not reuse a real password. Accounts are stored on this device and are not protected by a server.</p>
+    </section>
+    <a href="index.html" class="back-link">← Back to Starline website</a>
+  </main>
+  <script src="js/account.js"></script>
+</body>
+</html>

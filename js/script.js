@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'starline-admin-data-v1';
+const SESSION_KEY = 'starline-demo-session-v1';
 const seedEquipment = [
   { id: 'eq-1', name: 'Match ball', category: 'Football', stock: 18, price: 8000 },
   { id: 'eq-2', name: 'Bib set (10)', category: 'Football', stock: 8, price: 15000 },
@@ -65,8 +66,9 @@ if (bookingModalElement && window.bootstrap) {
     const data = getData();
     const facility = bookingTitle.textContent.replace(/^Book /, '');
     const item = data.facilities.find(row => row.name === facility);
+    let session = null; try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) { /* guest booking is still available */ }
     data.bookings.unshift({
-      id: `BK-${Date.now().toString().slice(-6)}`, customer: document.getElementById('bookingName').value.trim(),
+      id: `BK-${Date.now().toString().slice(-6)}`, customer: session?.role === 'customer' ? session.name : document.getElementById('bookingName').value.trim(),
       email: document.getElementById('bookingEmail').value.trim(), facility,
       date: bookingDate.value, time: document.getElementById('bookingTime').value,
       duration: Number(document.getElementById('bookingDuration').value), amount: item ? item.price * Number(document.getElementById('bookingDuration').value) : 0,

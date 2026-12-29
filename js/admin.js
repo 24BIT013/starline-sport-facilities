@@ -1,4 +1,19 @@
 const STORAGE_KEY = 'starline-admin-data-v1';
+const SESSION_KEY = 'starline-demo-session-v1';
+const ADMIN_EMAIL = 'admin@starline.demo';
+const ADMIN_PASSWORD = 'starline123';
+const adminLogin = document.getElementById('adminLogin');
+function isAdminSession() {
+  try { const session = JSON.parse(localStorage.getItem(SESSION_KEY)); return session?.role === 'admin' && session.email === ADMIN_EMAIL; } catch (_) { return false; }
+}
+function updateAccess() { const allowed = isAdminSession(); adminLogin.classList.toggle('hidden', allowed); document.querySelector('.sidebar').classList.toggle('hidden', !allowed); document.querySelector('.main-area').classList.toggle('hidden', !allowed); }
+document.getElementById('adminLoginForm').addEventListener('submit', event => {
+  event.preventDefault(); const email = document.getElementById('adminEmail').value.trim().toLowerCase(); const password = document.getElementById('adminPassword').value;
+  if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) { document.getElementById('adminLoginError').textContent = 'Email or password is incorrect.'; return; }
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ role: 'admin', name: 'Administrator', email })); document.getElementById('adminLoginError').textContent = ''; updateAccess();
+});
+document.getElementById('adminLogout').addEventListener('click', () => { localStorage.removeItem(SESSION_KEY); updateAccess(); });
+updateAccess();
 const seedEquipment = [
   { id: 'eq-1', name: 'Match ball', category: 'Football', stock: 18, price: 8000 },
   { id: 'eq-2', name: 'Bib set (10)', category: 'Football', stock: 8, price: 15000 },

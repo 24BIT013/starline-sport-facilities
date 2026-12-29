@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
+  <section class="login-screen" id="adminLogin">
+    <div class="login-card"><a class="brand login-brand" href="index.html"><span class="brand-mark">S</span><span>STARLINE <small>ADMIN DEMO</small></span></a><p class="eyebrow">DEMO ADMIN ACCESS</p><h1>Sign in to your dashboard</h1><p class="subheading">Use the demo administrator account to open the workspace.</p><form id="adminLoginForm"><label for="adminEmail">Email address</label><input id="adminEmail" type="email" value="admin@starline.demo" autocomplete="username" required><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter demo password" autocomplete="current-password" required><button class="button button-dark" type="submit">Admin sign in →</button><p class="login-error" id="adminLoginError" aria-live="polite"></p></form><div class="demo-credentials"><strong>Demo credentials</strong><span>admin@starline.demo</span><span>starline123</span></div><p class="login-warning">Demo only: this browser based sign in is not secure for a live business.</p><a class="login-back" href="account.html">Customer account sign in →</a><a class="login-back" href="index.html">← Back to public site</a></div>
+  </section>
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="index.html"><span class="brand-mark">S</span><span>STARLINE <small>ADMIN</small></span></a>
     <div class="side-label">WORKSPACE</div>
@@ -21,7 +24,7 @@
       <button class="side-link" data-view="inventory"><span>▤</span> Equipment</button>
       <button class="side-link" data-view="facilities"><span>⌂</span> Facilities</button>
     </nav>
-    <div class="side-bottom"><div class="user-chip"><div class="avatar">A</div><div><strong>Administrator</strong><small>Starline Sports</small></div></div><a href="index.html" class="back-site">↗ &nbsp; View public website</a></div>
+    <div class="side-bottom"><div class="user-chip"><div class="avatar">A</div><div><strong>Administrator</strong><small>Starline Sports</small></div></div><button class="admin-logout" id="adminLogout">↪ &nbsp; Sign out</button><a href="index.html" class="back-site">↗ &nbsp; View public website</a></div>
   </aside>
   <main class="main-area">
     <header class="topbar"><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button><div class="crumb">Starline <span>/</span> <strong id="crumbCurrent">Overview</strong></div><div class="top-actions"><span class="today" id="todayLabel"></span><div class="top-avatar">A</div></div></header>
