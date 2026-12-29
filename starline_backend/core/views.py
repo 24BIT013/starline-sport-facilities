@@ -10,9 +10,10 @@ from django.http import FileResponse, JsonResponse
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 from django.shortcuts import redirect, render
+from django.db import transaction
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from .models import Booking, Facility
+from .models import Booking, Equipment, EquipmentOrder, Facility
 
 
 @ensure_csrf_cookie
@@ -127,3 +128,46 @@ def booking_collection(request):
         paid=payment_method in {"Demo card", "Demo mobile money"},
     )
     return JsonResponse({"ok": True, "reference": f"BK-{booking.pk:06d}", "status": booking.status, "amount": booking.amount, "paid": booking.paid}, status=201)
+
+
+def equipment_collection(request):
+    if request.method == "GET":
+        items = Equipment.objects.filter(is_available=True).order_by("category", "name")
+        return JsonResponse({"equipment": [{"id": item.pk, "name": item.name, "category": item.category, "stock": item.stock, "price": item.price} for item in items]})
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed."}, status=405)
+    if not request.user.is_authenticated or request.user.is_staff:
+        return JsonResponse({"error": "Please sign in with a customer account to order equipment.", "login": "/account/"}, status=401)
+    try:
+        payload = json.loads(request.body)
+        equipment_id = int(payload["equipmentId"])
+        quantity = int(payload["quantity"])
+        payment_method = payload.get("paymentMethod", "Pay at venue")
+        if not 1 <= quantity <= 20 or payment_method not in {"Pay at venue", "Demo card", "Demo mobile money"}:
+            raise ValueError
+        with transaction.atomic():
+            item = Equipment.objects.select_for_update().get(pk=equipment_id, is_available=True)
+            if item.stock < quantity:
+                return JsonResponse({"error": "There is not enough stock for that quantity."}, status=409)
+            item.stock -= quantity
+            item.save(update_fields=["stock"])
+            order = EquipmentOrder.objects.create(
+                customer=request.user, equipment=item, quantity=quantity,
+                amount=item.price * quantity, payment_method=payment_method,
+                paid=payment_method in {"Demo card", "Demo mobile money"},
+            )
+    except (KeyError, TypeError, ValueError, Equipment.DoesNotExist):
+        return JsonResponse({"error": "Check the equipment and quantity, then try again."}, status=400)
+    return JsonResponse({"ok": True, "reference": f"EQ-{order.pk:06d}", "amount": order.amount, "paid": order.paid, "status": order.status}, status=201)
+
+
+def equipment_orders(request):
+    if not request.user.is_authenticated or not request.user.is_staff:
+        return JsonResponse({"error": "Admin login required."}, status=403)
+    orders = EquipmentOrder.objects.select_related("customer", "equipment")
+    return JsonResponse({"orders": [{
+        "id": f"EQ-{order.pk:06d}", "customer": order.customer.get_full_name() or order.customer.email,
+        "email": order.customer.email, "equipment": order.equipment.name, "quantity": order.quantity,
+        "amount": order.amount, "payment_method": order.payment_method, "paid": order.paid,
+        "status": order.status, "created_at": order.created_at.isoformat(),
+    } for order in orders]})

@@ -12,6 +12,8 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("admin-panel/", views.admin_panel, name="admin_panel"),
     path("api/bookings/", views.booking_collection, name="booking_collection"),
+    path("api/equipment/", views.equipment_collection, name="equipment_collection"),
+    path("api/equipment-orders/", views.equipment_orders, name="equipment_orders"),
     re_path(r"^css/(?P<path>.+)$", serve, {"document_root": BASE_DIR / "css"}),
     re_path(r"^js/(?P<path>.+)$", serve, {"document_root": BASE_DIR / "js"}),
 ]

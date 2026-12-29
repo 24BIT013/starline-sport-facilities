@@ -94,3 +94,55 @@ if (contactForm) contactForm.addEventListener('submit', event => {
   event.preventDefault(); if (!contactForm.reportValidity()) return;
   document.getElementById('formStatus').textContent = 'Thanks! We will get back to you shortly.'; contactForm.reset();
 });
+
+async function setupEquipmentShop() {
+  const table = document.querySelector('.equipment-table');
+  if (!table) return;
+  const response = await fetch('/api/equipment/');
+  if (!response.ok) return;
+  const catalog = await response.json();
+  const itemsByName = new Map(catalog.equipment.map(item => [`${item.category.toLowerCase()}:${item.name.toLowerCase()}`, item]));
+  const actionHeading = document.createElement('th'); actionHeading.textContent = 'Order'; table.querySelector('thead tr').append(actionHeading);
+  table.querySelectorAll('tbody tr').forEach(row => {
+    const category = row.cells[0]?.textContent.trim().toLowerCase();
+    const name = row.cells[1]?.textContent.trim().toLowerCase();
+    const product = itemsByName.get(`${category}:${name}`);
+    const cell = document.createElement('td');
+    if (product) {
+      const button = document.createElement('button'); button.className = 'equipment-buy-button'; button.type = 'button';
+      button.textContent = product.stock > 0 ? `Buy · ${product.stock} available` : 'Out of stock'; button.disabled = product.stock < 1;
+      button.addEventListener('click', () => openEquipmentCheckout(product)); cell.append(button);
+    } else cell.textContent = 'Unavailable';
+    row.append(cell);
+  });
+}
+function openEquipmentCheckout(product) {
+  let modalElement = document.getElementById('equipmentCheckoutModal');
+  if (!modalElement) {
+    modalElement = document.createElement('div'); modalElement.className = 'modal fade'; modalElement.id = 'equipmentCheckoutModal'; modalElement.tabIndex = -1;
+    modalElement.innerHTML = '<div class="modal-dialog modal-dialog-centered"><div class="modal-content"><button type="button" class="btn-close ms-auto m-3" data-bs-dismiss="modal" aria-label="Close"></button><div class="modal-body px-4 px-md-5 pb-5"><p class="eyebrow">EQUIPMENT ORDER</p><h3 id="equipmentCheckoutTitle"></h3><p class="text-muted" id="equipmentCheckoutPrice"></p><form id="equipmentCheckoutForm"><div class="mb-3"><label for="equipmentQuantity">Quantity</label><input id="equipmentQuantity" type="number" min="1" class="form-control" required></div><div class="mb-3"><label for="equipmentPayment">Payment option</label><select id="equipmentPayment" class="form-select"><option value="Pay at venue">Pay at venue</option><option value="Demo card">Demo card payment (simulation)</option><option value="Demo mobile money">Demo mobile money payment (simulation)</option></select><small class="text-muted">Demo payments do not charge money.</small></div><button class="btn btn-brand w-100" type="submit">Place equipment order →</button><p class="form-status mt-3 mb-0" id="equipmentOrderStatus" aria-live="polite"></p></form></div></div></div>';
+    document.body.append(modalElement);
+    const modal = new bootstrap.Modal(modalElement); modalElement._modal = modal;
+    document.getElementById('equipmentCheckoutForm').addEventListener('submit', async event => {
+      event.preventDefault(); const button = event.currentTarget.querySelector('button[type="submit"]'); const status = document.getElementById('equipmentOrderStatus');
+      if (!event.currentTarget.reportValidity()) return;
+      button.disabled = true; status.textContent = 'Placing order…';
+      const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+      try {
+        const result = await fetch('/api/equipment/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf || '' }, body: JSON.stringify({ equipmentId: Number(modalElement.dataset.equipmentId), quantity: Number(document.getElementById('equipmentQuantity').value), paymentMethod: document.getElementById('equipmentPayment').value }) });
+        const details = await result.json();
+        if (result.status === 401) { status.innerHTML = 'Please <a href="/account/">log in to your customer account</a> before ordering.'; }
+        else if (!result.ok) status.textContent = details.error || 'Could not place order. Please try again.';
+        else { status.textContent = `Order ${details.reference} placed · TSh ${Number(details.amount).toLocaleString('en-TZ')}${details.paid ? ' · demo payment recorded' : ' · pay at venue'}.`; event.currentTarget.reset(); }
+      } catch (_) { status.textContent = 'Could not reach Starline. Please try again.'; }
+      button.disabled = false;
+    });
+  }
+  modalElement.dataset.equipmentId = product.id;
+  document.getElementById('equipmentCheckoutTitle').textContent = product.name;
+  document.getElementById('equipmentCheckoutPrice').textContent = `TSh ${Number(product.price).toLocaleString('en-TZ')} per item · ${product.stock} in stock`;
+  const quantity = document.getElementById('equipmentQuantity'); quantity.max = product.stock; quantity.value = '1';
+  document.getElementById('equipmentOrderStatus').textContent = '';
+  modalElement._modal.show();
+}
+setupEquipmentShop().catch(() => {});
