@@ -25,6 +25,9 @@ def account(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
             return redirect("admin_panel")
+        next_url = request.GET.get("next") or request.POST.get("next")
+        if next_url and next_url.startswith("/") and not next_url.startswith("//"):
+            return redirect(next_url)
         return render(request, "accounts/account.html", {"mode": "profile"})
 
     if request.method == "POST":
@@ -45,7 +48,8 @@ def account(request):
                     validate_password(password)
                     user = User.objects.create_user(username=email, email=email, password=password, first_name=name[:150])
                     login(request, user)
-                    return redirect("account")
+                    next_url = request.POST.get("next", "")
+                    return redirect(next_url if next_url.startswith("/") and not next_url.startswith("//") else "account")
                 except ValidationError as error:
                     messages.error(request, " ".join(error.messages))
         elif action == "login":
@@ -53,7 +57,8 @@ def account(request):
             user = authenticate(request, username=account_user.username, password=password) if account_user else None
             if user is not None:
                 login(request, user)
-                return redirect("admin_panel" if user.is_staff else "account")
+                next_url = request.POST.get("next", "")
+                return redirect("admin_panel" if user.is_staff else (next_url if next_url.startswith("/") and not next_url.startswith("//") else "account"))
             messages.error(request, "Email or password is incorrect.")
     return render(request, "accounts/account.html", {"mode": "login"})
 
@@ -171,3 +176,8 @@ def equipment_orders(request):
         "amount": order.amount, "payment_method": order.payment_method, "paid": order.paid,
         "status": order.status, "created_at": order.created_at.isoformat(),
     } for order in orders]})
+
+
+def session_status(request):
+    is_customer = request.user.is_authenticated and not request.user.is_staff
+    return JsonResponse({"authenticated": bool(request.user.is_authenticated), "customer": bool(is_customer)})

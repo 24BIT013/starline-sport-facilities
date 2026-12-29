@@ -101,6 +101,8 @@ async function setupEquipmentShop() {
   const response = await fetch('/api/equipment/');
   if (!response.ok) return;
   const catalog = await response.json();
+  const sessionResponse = await fetch('/api/session/');
+  const session = sessionResponse.ok ? await sessionResponse.json() : { customer: false };
   const itemsByName = new Map(catalog.equipment.map(item => [`${item.category.toLowerCase()}:${item.name.toLowerCase()}`, item]));
   const actionHeading = document.createElement('th'); actionHeading.textContent = 'Order'; table.querySelector('thead tr').append(actionHeading);
   table.querySelectorAll('tbody tr').forEach(row => {
@@ -111,7 +113,10 @@ async function setupEquipmentShop() {
     if (product) {
       const button = document.createElement('button'); button.className = 'equipment-buy-button'; button.type = 'button';
       button.textContent = product.stock > 0 ? `Buy · ${product.stock} available` : 'Out of stock'; button.disabled = product.stock < 1;
-      button.addEventListener('click', () => openEquipmentCheckout(product)); cell.append(button);
+      button.addEventListener('click', () => {
+        if (!session.customer) { location.href = `/account/?next=${encodeURIComponent('/#equipment')}`; return; }
+        openEquipmentCheckout(product);
+      }); cell.append(button);
     } else cell.textContent = 'Unavailable';
     row.append(cell);
   });
